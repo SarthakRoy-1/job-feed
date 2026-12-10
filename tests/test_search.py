@@ -26,3 +26,7 @@ def test_no_filters_returns_all_freshers_newest_first():
 
 def test_real_data_loads():
     assert len(search(load("data/jobs.json"))) > 0
+
+def test_dedupe_uses_link_but_ignores_tracking():
+    a = dict(J[0], url="https://x/1")
+    assert len(search([a, dict(a, url="https://x/1?utm_source=feed"), dict(a, url="https://x/2")])) == 2

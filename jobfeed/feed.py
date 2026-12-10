@@ -17,7 +17,7 @@ def min_years(experience):
     if "fresher" in e or "intern" in e:
         return 0
     nums = re.findall(r"\d+", e)
-    return int(nums[0]) if nums else None
+    return min(map(int, nums)) if nums else None
 
 def is_fresher(job):
     """A post is for freshers if it accepts 0 or 1 years."""
@@ -25,10 +25,12 @@ def is_fresher(job):
     return y is not None and y <= 1
 
 def dedupe(jobs):
-    """Remove the same post listed twice (same company + title + city)."""
+    """Remove the same post listed twice (same company + title + city + link, query string ignored)."""
     seen, out = set(), []
     for j in jobs:
-        k = (j["company"].lower(), j["title"].lower(), normalize_city(j["city"]))
+        # shortcut: drops the whole query string; strip only utm_* if a job id ever lives there
+        url = j.get("url", "").split("?")[0].rstrip("/")
+        k = (j["company"].lower(), j["title"].lower(), normalize_city(j["city"]), url)
         if k not in seen:
             seen.add(k)
             out.append(j)
